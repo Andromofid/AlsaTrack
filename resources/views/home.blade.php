@@ -30,7 +30,7 @@
                     </button>
                 </div>
                 <!-- Search by Number Form -->
-                <form action="{{route('home')}}" method="GET" id="bus-search-form" class="bg-white rounded-lg shadow-lg overflow-hidden" style="display: block;">
+                <form action="{{route('home')}}" method="GET" id="bus-search-form" class="bg-white rounded-lg shadow-lg overflow-hidden" style="display: {{ (request('debut') || request('jusqua')) ? 'none' : 'block' }};">
                     <div class="flex items-center gap-2 px-4 py-3">
                         <div class="relative w-full">
                             <input type="number" value="{{$bus??''}}" name="bus" id="bus-input" placeholder="Numéro du bus"
@@ -42,16 +42,32 @@
                         </button>
                     </div>
                 </form>
-                <!-- Search by Route Form -->
-                <form action="{{route('home')}}" method="GET" id="route-search-form" class="bg-white rounded-lg shadow-lg overflow-hidden mt-4" style="display: none;">
+                <!-- New: Search by Route with selects -->
+                <form action="{{route('home')}}" method="GET" id="route-search-form-select" class="bg-white rounded-lg shadow-lg overflow-hidden mt-4" style="display: {{ (request('debut') || request('jusqua')) ? 'block' : 'none' }};">
                     <div class="flex flex-col sm:flex-row items-center gap-2 px-4 py-3">
-                        <div class="relative w-full sm:w-1/2">
-                            <input type="text" name="debut" id="debut-input" placeholder="Début"
-                                class="w-full px-4 py-3 text-gray-800 text-base rounded-lg border border-gray-300 focus:border-yellow-700 focus:ring-2 focus:ring-yellow-200 outline-none transition-all duration-200 bg-gray-50" />
-                        </div>
-                        <div class="relative w-full sm:w-1/2">
-                            <input type="text" name="jusqua" id="jusqua-input" placeholder="Jusqu'à"
-                                class="w-full px-4 py-3 text-gray-800 text-base rounded-lg border border-gray-300 focus:border-yellow-700 focus:ring-2 focus:ring-yellow-200 outline-none transition-all duration-200 bg-gray-50" />
+                        <!-- <div class="relative w-full sm:w-1/2">
+                            <label for="debut-select" class="sr-only">Début</label>
+                            <select name="debut" id="debut-select" required
+                                class="w-full px-4 py-3 text-gray-800 text-base rounded-lg border border-gray-300 focus:border-yellow-700 focus:ring-2 focus:ring-yellow-200 outline-none transition-all duration-200 bg-gray-50">
+                                <option value="">Sélectionnez le départ</option>
+                                @isset($stops)
+                                    @foreach($stops as $stopName)
+                                        <option value="{{ $stopName }}" {{ (isset($start) && $start === $stopName) ? 'selected' : '' }}>{{ $stopName }}</option>
+                                    @endforeach
+                                @endisset
+                            </select>
+                        </div> -->
+                        <div class="relative w-full">
+                            <label for="jusqua-select" class="sr-only">Jusqu'à</label>
+                            <select name="jusqua" id="jusqua-select" required
+                                class="w-full px-4 py-3 text-gray-800 text-base rounded-lg border border-gray-300 focus:border-yellow-700 focus:ring-2 focus:ring-yellow-200 outline-none transition-all duration-200 bg-gray-50">
+                                <option value="">Sélectionnez l'arrivée</option>
+                                @isset($stops)
+                                    @foreach($stops as $stopName)
+                                        <option value="{{ $stopName }}" {{ (isset($end) && $end === $stopName) ? 'selected' : '' }}>{{ $stopName }}</option>
+                                    @endforeach
+                                @endisset
+                            </select>
                         </div>
                         <button type="submit"
                             class="bg-yellow-700 hover:bg-yellow-900 text-white font-semibold px-6 py-3 rounded-lg transition-colors duration-200">
@@ -92,65 +108,52 @@
         </div>
     </div>
 
-    @if(!empty($bus))
     <script>
-        window.onload = function() {
-            var bus_grid = document.getElementById('bus-grid');
-            if (bus_grid) {
-                bus_grid.scrollIntoView({
-                    behavior: 'smooth'
+        (function() {
+            // Scroll down to buses if searching by number or by 'jusqua'
+            var shouldScroll = {{ (request('bus') || request('jusqua')) ? 'true' : 'false' }};
+            window.addEventListener('load', function() {
+                if (shouldScroll) {
+                    var bus_grid = document.getElementById('bus-grid');
+                    if (bus_grid) {
+                        bus_grid.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+
+            // Validate bus number form if present
+            var busForm = document.getElementById('bus-search-form');
+            if (busForm) {
+                busForm.addEventListener('submit', function(e) {
+                    var busInput = document.getElementById('bus-input');
+                    if (busInput && !busInput.value.trim()) {
+                        e.preventDefault();
+                        busInput.classList.add('border', 'border-red-500', 'bg-red-100');
+                        busInput.focus();
+                    } else if (busInput) {
+                        busInput.classList.remove('border', 'border-red-500', 'bg-red-100');
+                    }
                 });
             }
-        };
-        document.getElementById('bus-search-form').addEventListener('submit', function(e) {
-            var busInput = document.getElementById('bus-input');
-            if (!busInput.value.trim()) {
-                e.preventDefault();
-                busInput.classList.add('border', 'border-red-500', 'bg-red-100');
-                busInput.focus();
-            } else {
-                busInput.classList.remove('border', 'border-red-500', 'bg-red-100');
-            }
-        });
 
-        document.getElementById('search-by-number-btn').onclick = function() {
-            document.getElementById('bus-search-form').style.display = 'block';
-            document.getElementById('route-search-form').style.display = 'none';
-            this.style.borderBottom = '4px solid #b45309';
-            document.getElementById('search-by-route-btn').style.borderBottom = '4px solid transparent';
-        };
-        document.getElementById('search-by-route-btn').onclick = function() {
-            document.getElementById('bus-search-form').style.display = 'none';
-            document.getElementById('route-search-form').style.display = 'block';
-            this.style.borderBottom = '4px solid #b45309';
-            document.getElementById('search-by-number-btn').style.borderBottom = '4px solid transparent';
-        };
-    </script>
-    @else
-    <script>
-        document.getElementById('bus-search-form').addEventListener('submit', function(e) {
-            var busInput = document.getElementById('bus-input');
-            if (!busInput.value.trim()) {
-                e.preventDefault();
-                busInput.classList.add('border', 'border-red-500', 'bg-red-100');
-                busInput.focus();
-            } else {
-                busInput.classList.remove('border', 'border-red-500', 'bg-red-100');
+            // Toggle between number and route (jusqua) forms
+            var numBtn = document.getElementById('search-by-number-btn');
+            var routeBtn = document.getElementById('search-by-route-btn');
+            var routeForm = document.getElementById('route-search-form-select');
+            if (numBtn && routeBtn) {
+                numBtn.onclick = function() {
+                    if (busForm) busForm.style.display = 'block';
+                    if (routeForm) routeForm.style.display = 'none';
+                    this.style.borderBottom = '4px solid #b45309';
+                    routeBtn.style.borderBottom = '4px solid transparent';
+                };
+                routeBtn.onclick = function() {
+                    if (busForm) busForm.style.display = 'none';
+                    if (routeForm) routeForm.style.display = 'block';
+                    this.style.borderBottom = '4px solid #b45309';
+                    numBtn.style.borderBottom = '4px solid transparent';
+                };
             }
-        });
-
-        document.getElementById('search-by-number-btn').onclick = function() {
-            document.getElementById('bus-search-form').style.display = 'block';
-            document.getElementById('route-search-form').style.display = 'none';
-            this.style.borderBottom = '4px solid #b45309';
-            document.getElementById('search-by-route-btn').style.borderBottom = '4px solid transparent';
-        };
-        document.getElementById('search-by-route-btn').onclick = function() {
-            document.getElementById('bus-search-form').style.display = 'none';
-            document.getElementById('route-search-form').style.display = 'block';
-            this.style.borderBottom = '4px solid #b45309';
-            document.getElementById('search-by-number-btn').style.borderBottom = '4px solid transparent';
-        };
+        })();
     </script>
-    @endif
 </x-app>

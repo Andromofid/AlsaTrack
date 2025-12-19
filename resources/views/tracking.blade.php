@@ -49,43 +49,80 @@
 
         const busId = parseInt('{{$bus->id}}');
         // Initialize the map with user's location
+        // function initializeMap() {
+        //     if (navigator.geolocation) {
+        //         navigator.geolocation.getCurrentPosition(
+        //             function(position) {
+        //                 let userLat = position.coords.latitude;
+        //                 let userLon = position.coords.longitude;
+        //                 console.log("User's Location:", userLat, userLon);
+
+        //                 // Initialize map centered on user's location
+        //                 map = L.map('map').setView([userLat, userLon], 13);
+
+        //                 // Add OpenStreetMap tile layer
+        //                 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        //                     maxZoom: 19,
+        //                     attribution: '&copy; <a href="http: //www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        //                 }).addTo(map);
+
+        //                 // Add user location marker
+        //                 userMarker = L.marker([userLat, userLon])
+        //                     .addTo(map)
+        //                     .bindPopup("Ma position")
+        //                     .openPopup();
+        //                 stops();
+        //             },
+        //             function(error) {
+        //                 console.error("Error getting location:", error);
+        //                 document.getElementById("geoModal").classList.remove("hidden");
+        //             }, {
+        //                 enableHighAccuracy: true,
+        //                 timeout: 5000,
+        //                 maximumAge: 0
+        //             }
+        //         );
+        //     } else {
+        //         document.getElementById("geoModal").classList.remove("hidden");
+
+        //     }
+        // }
         function initializeMap() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    function(position) {
-                        let userLat = position.coords.latitude;
-                        let userLon = position.coords.longitude;
-                        console.log("User's Location:", userLat, userLon);
-
-                        // Initialize map centered on user's location
-                        map = L.map('map').setView([userLat, userLon], 13);
-
-                        // Add OpenStreetMap tile layer
-                        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                            maxZoom: 19,
-                            attribution: '&copy; <a href="http: //www.openstreetmap.org/copyright">OpenStreetMap</a>',
-                        }).addTo(map);
-
-                        // Add user location marker
-                        userMarker = L.marker([userLat, userLon])
-                            .addTo(map)
-                            .bindPopup("Ma position")
-                            .openPopup();
-                        stops();
-                    },
-                    function(error) {
-                        console.error("Error getting location:", error);
-                        document.getElementById("geoModal").classList.remove("hidden");
-                    }, {
-                        enableHighAccuracy: true,
-                        timeout: 5000,
-                        maximumAge: 0
-                    }
-                );
-            } else {
-                document.getElementById("geoModal").classList.remove("hidden");
+            if (!navigator.geolocation) {
+                alert("La géolocalisation n'est pas supportée par votre navigateur.");
+                return;
             }
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    let userLat = position.coords.latitude;
+                    let userLon = position.coords.longitude;
+
+                    map = L.map('map').setView([userLat, userLon], 13);
+
+                    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                        maxZoom: 19,
+                    }).addTo(map);
+
+                    L.marker([userLat, userLon])
+                        .addTo(map)
+                        .bindPopup("Ma position")
+                        .openPopup();
+
+                    stops();
+                },
+                function(error) {
+                    // Permission denied or error
+                    console.error(error);
+                    document.getElementById("geoModal").classList.remove("hidden");
+                }, {
+                    enableHighAccuracy: true,
+                    timeout: 5000,
+                    maximumAge: 0
+                }
+            );
         }
+
 
         // Define custom bus icon
         const busIcon = L.icon({
