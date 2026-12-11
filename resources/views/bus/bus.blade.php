@@ -113,7 +113,7 @@
                     // Send location to backend
                     console.log(`channel${busId}`);
 
-                    fetch("http://127.0.0.1:8000/api/bus/update-location", {
+                    fetch("/api/bus/update-location", {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
