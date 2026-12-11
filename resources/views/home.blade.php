@@ -158,16 +158,6 @@
                 {{-- ===== Search card (logic unchanged) ===== --}}
                 <div class="rise rise-4 bg-white rounded-3xl p-3 shadow-[0_24px_48px_rgba(59,36,24,.12)] max-w-[520px]">
 
-                    <div class="flex gap-1.5 bg-sand rounded-2xl p-1.5 mb-3.5">
-                        <button type="button" id="search-by-number-btn"
-                            class="search-tab {{ (!request('debut') && !request('jusqua')) ? 'is-active' : '' }}">
-                            Par numéro
-                        </button>
-                        <button type="button" id="search-by-route-btn"
-                            class="search-tab {{ (request('debut') || request('jusqua')) ? 'is-active' : '' }}">
-                            Par itinéraire
-                        </button>
-                    </div>
 
                     <!-- Search by Number Form -->
                     <form action="{{route('home')}}" method="GET" id="bus-search-form" style="display: {{ (request('debut') || request('jusqua')) ? 'none' : 'block' }};">
@@ -184,27 +174,6 @@
                         </div>
                     </form>
 
-                    <!-- Search by Route Form -->
-                    <form action="{{route('home')}}" method="GET" id="route-search-form-select" style="display: {{ (request('debut') || request('jusqua')) ? 'block' : 'none' }};">
-                        <div class="flex flex-col sm:flex-row items-stretch gap-2.5 px-1 pb-1">
-                            <label for="jusqua-select" class="flex-1 flex flex-col justify-center border-[1.5px] border-line rounded-2xl px-4 py-2 focus-within:border-clay transition-colors">
-                                <span class="text-xs font-bold text-ink-soft">Jusqu'à</span>
-                                <select name="jusqua" id="jusqua-select" required
-                                    class="w-full border-0 outline-none bg-transparent text-lg font-bold text-ink py-0.5 cursor-pointer">
-                                    <option value="">Sélectionnez l'arrivée</option>
-                                    @isset($stops)
-                                    @foreach($stops as $stopName)
-                                    <option value="{{ $stopName }}" {{ (isset($end) && $end === $stopName) ? 'selected' : '' }}>{{ $stopName }}</option>
-                                    @endforeach
-                                    @endisset
-                                </select>
-                            </label>
-                            <button type="submit"
-                                class="bg-clay hover:bg-clay-dark active:scale-[.98] text-white font-extrabold text-[17px] rounded-2xl px-8 py-4 transition-all">
-                                Rechercher
-                            </button>
-                        </div>
-                    </form>
                 </div>
             </div>
 
@@ -324,11 +293,7 @@
     <script>
         (function() {
             // Scroll down to buses if searching by number or by 'jusqua'
-            var shouldScroll = {
-                {
-                    (request('bus') || request('jusqua')) ? 'true' : 'false'
-                }
-            };
+            var shouldScroll = {{(request('bus') || request('jusqua')) ? 'true' : 'false'}};
             window.addEventListener('load', function() {
                 if (shouldScroll) {
                     var bus_grid = document.getElementById('bus-grid');
@@ -353,25 +318,6 @@
                         busInput.classList.remove('border', 'border-red-500', 'bg-red-100');
                     }
                 });
-            }
-
-            // Toggle between number and route (jusqua) forms
-            var numBtn = document.getElementById('search-by-number-btn');
-            var routeBtn = document.getElementById('search-by-route-btn');
-            var routeForm = document.getElementById('route-search-form-select');
-            if (numBtn && routeBtn) {
-                numBtn.onclick = function() {
-                    if (busForm) busForm.style.display = 'block';
-                    if (routeForm) routeForm.style.display = 'none';
-                    numBtn.classList.add('is-active');
-                    routeBtn.classList.remove('is-active');
-                };
-                routeBtn.onclick = function() {
-                    if (busForm) busForm.style.display = 'none';
-                    if (routeForm) routeForm.style.display = 'block';
-                    routeBtn.classList.add('is-active');
-                    numBtn.classList.remove('is-active');
-                };
             }
         })();
     </script>
